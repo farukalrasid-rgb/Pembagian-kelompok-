@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Randomizer | Synergy Campus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-50 min-h-screen py-10 px-4">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-indigo-700 mb-2 italic">
+                <i class="fas fa-users-viewfinder mr-2"></i>Synergy Splitter
+            </h1>
+            <p class="text-slate-500">Bagi kelompok jadi lebih adil, cepat, dan tanpa drama.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Input Section -->
+            <div class="bg-white p-6 rounded-2xl shadow-xl border border-slate-100">
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-user-plus text-indigo-500"></i> Input Data Siswa
+                </h3>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-600 mb-1">Daftar Nama (Pisahkan dengan koma atau baris baru)</label>
+                    <textarea id="nameInput" rows="8" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm" placeholder="Contoh: Andi, Budi, Citra, Dedi..."></textarea>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-slate-600 mb-1">Jumlah Kelompok</label>
+                    <input type="number" id="groupCount" min="2" value="2" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+
+                <button onclick="generateGroups()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-indigo-200 flex items-center justify-center gap-2">
+                    <i class="fas fa-random"></i> Acak Kelompok Sekarang
+                </button>
+            </div>
+
+            <!-- Result Section -->
+            <div class="bg-white p-6 rounded-2xl shadow-xl border border-slate-100 min-h-[400px]">
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-clipboard-list text-green-500"></i> Hasil Pembagian
+                </h3>
+                
+                <div id="resultArea" class="space-y-4">
+                    <div class="text-center py-20 text-slate-400 italic">
+                        <i class="fas fa-layer-group text-4xl mb-3 block opacity-20"></i>
+                        Hasil akan muncul di sini...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateGroups() {
+            const nameInput = document.getElementById('nameInput').value;
+            const groupCount = parseInt(document.getElementById('groupCount').value);
+            const resultArea = document.getElementById('resultArea');
+
+            // Membersihkan input dan memisahkan nama
+            let names = nameInput.split(/[,\n]/).map(name => name.trim()).filter(name => name !== "");
+
+            if (names.length < groupCount) {
+                alert("Jumlah siswa tidak cukup untuk dibagi ke dalam " + groupCount + " kelompok!");
+                return;
+            }
+
+            // Algoritma Acak (Fisher-Yates Shuffle)
+            for (let i = names.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [names[i], names[j]] = [names[j], names[i]];
+            }
+
+            // Inisialisasi Kelompok
+            let groups = Array.from({ length: groupCount }, () => []);
+
+            // Distribusi nama ke kelompok
+            names.forEach((name, index) => {
+                groups[index % groupCount].push(name);
+            });
+
+            // Tampilkan Hasil
+            resultArea.innerHTML = "";
+            groups.forEach((group, i) => {
+                let card = document.createElement('div');
+                card.className = "p-4 bg-indigo-50 rounded-xl border border-indigo-100 animate-fade-in";
+                
+                let membersHTML = group.map(member => `<li class="text-slate-700 text-sm py-1 border-b border-white last:border-0">${member}</li>`).join('');
+                
+                card.innerHTML = `
+                    <h4 class="font-bold text-indigo-700 mb-2 flex justify-between">
+                        Kelompok ${i + 1} 
+                        <span class="text-xs bg-indigo-200 px-2 py-0.5 rounded-full">${group.length} Orang</span>
+                    </h4>
+                    <ul class="list-none">${membersHTML}</ul>
+                `;
+                resultArea.appendChild(card);
+            });
+        }
+    </script>
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease forwards;
+        }
+    </style>
+</body>
+</html>
